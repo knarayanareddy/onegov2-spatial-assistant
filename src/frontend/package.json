@@ -15,6 +15,7 @@
 		"@deck.gl/mapbox": "^9.2.6",
 		"@duckdb/duckdb-wasm": "1.32.0",
 		"@pzh-temporary/vue-component-library": "1.1.12",
+		"dompurify": "^3.5.2",
 		"h3-js": "^4.4.0",
 		"maplibre-gl": "^5.18.0",
 		"marked": "^17.0.3",

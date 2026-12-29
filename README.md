@@ -11,7 +11,7 @@ accountability, uncertainty, and an honest validation story.
 
 **Stack:** Vue 3 · MapLibre + Deck.gl (H3) · FastAPI + SSE · LangGraph · DuckDB-on-Parquet (H3 res 9)
 · GreenPT (OpenAI-compatible) · PostgreSQL (SQLModel + Alembic) · MLflow · Python ≥ 3.12
-· **132 backend tests passing** · Apache-2.0.
+· **145 backend tests passing** · Apache-2.0.
 
 📐 **Full rebuild-from-scratch spec:** [`docs/onegov2_design_v4_current_build.md`](docs/onegov2_design_v4_current_build.md)
 
@@ -57,7 +57,7 @@ Frontend → http://localhost:5173 · Backend → http://localhost:8001 · MLflo
 cd src/backend
 python3.12 -m venv .venv && source .venv/bin/activate      # or: uv venv
 pip install -e . --group dev                                # or: uv sync
-PYTHONPATH=. python -m pytest tests_scenario tests_chatbot -q   # -> 132 passed
+PYTHONPATH=. python -m pytest tests_scenario tests_chatbot -q   # -> 145 passed
 PYTHONPATH=. python scripts/check_assumption_sources.py        # -> source gate PASSED
 PYTHONPATH=. uvicorn app.main:app --reload --port 8001
 ```
@@ -109,7 +109,7 @@ src/backend/app/
     chatbot/    corpus, retrieval, intents, answer, faq, faq_cache(+_sql), recipe, scenario_run,
                 scenario_context, text, models
   auth.py · config.py · database.py · models/(session,feedback,faq_cache,audit) · alembic/
-  tests_scenario/  tests_chatbot/   (132 tests)
+  tests_scenario/  tests_chatbot/   (145 tests)
 src/frontend/src/components/  chat/ · map/ · scenario/ · chatbot/ · kennisbasis/ · info/ · layout/
 ```
 
@@ -177,6 +177,14 @@ Phase-by-phase detail: [`CHANGES_chatbot.md`](CHANGES_chatbot.md) and the `docs/
 - **[CHANGES_chatbot.md](CHANGES_chatbot.md)** — change log (Phases 1–7).
 - **[initdoc/stakeholdercritique_v2.md](initdoc/stakeholdercritique_v2.md)** + **[remediation_phase5.md](initdoc/remediation_phase5.md)** — stakeholder review + remediation.
 - **[docs/example-scenarios.md](docs/example-scenarios.md)** · **[docs/data-inventory.md](docs/data-inventory.md)**.
+
+---
+
+## Security notes
+- Non-dev auth modes (`jwt`, `header`) fail closed: missing or invalid credentials always return 401, and `AUTH_MODE=dev` is rejected when `ENV=prod`.
+- Rendered chat markdown is sanitized with DOMPurify before display.
+- The Vite dev server accepts only `localhost` and `127.0.0.1` by default; set `VITE_ALLOWED_HOSTS` to allow other hostnames.
+- Docker Compose binds all published ports to `127.0.0.1`. Change the default database password before exposing any service.
 
 ---
 

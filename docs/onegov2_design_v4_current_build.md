@@ -1,7 +1,7 @@
 # OneGov #2 — Drinkwaterzekerheid: end-to-end design (v4, current build)
 
 **Status:** reflects the *shipped* build (scenario engine + GreenPT chatbot Phases 1–7,
-auth/audit, uncertainty, calibration). **132 backend tests pass**, assumption-source gate green.
+auth/audit, uncertainty, calibration). **145 backend tests pass**, assumption-source gate green.
 **Purpose:** a single document detailed enough to **rebuild this system from scratch**.
 Supersedes `onegov2_design_v3_repo_aligned.md` (which described intent; this describes reality).
 
@@ -190,7 +190,7 @@ src/backend/app/
       recipe.py               declarative recipe-builder (validated weights)
   models/                     SQLModel tables: session, feedback, faq_cache, audit
   alembic/                    env.py + versions (faq_cache, audit_log migrations)
-  tests_scenario/ tests_chatbot/   132 offline tests
+  tests_scenario/ tests_chatbot/   145 offline tests
   scripts/check_assumption_sources.py    source gate
 ```
 
@@ -422,7 +422,7 @@ Verifieer). Composables consume SSE: `useChatbotSSE` (ask/runRecipe/fetchFaqs/fe
 ---
 
 ## 15. Testing & verification
-- **132 backend tests** (`tests_scenario` + `tests_chatbot`), offline (injected fake LLM; no key/Postgres):
+- **145 backend tests** (`tests_scenario` + `tests_chatbot`), offline (injected fake LLM; no key/Postgres):
   scenario engine (27), chatbot P1–4, P5 (cumulative/sources/waterinfo/kennisbasis/library/verify),
   P6 (auth/audit/uncertainty), P7 (versioning/calibration). SQLite verifies the Postgres adapters.
 - **Source gate**: `check_assumption_sources.py` (all sources are http(s)).
