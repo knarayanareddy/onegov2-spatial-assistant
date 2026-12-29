@@ -18,7 +18,7 @@ from app.services.scenario.pdf import build_citation
 from app.services.scenario.uncertainty import run_uncertainty
 
 DATA = str(DATA_DIR)
-_KEYS = ["AUTH_MODE", "AUTH_REQUIRED", "AUTH_JWT_SECRET", "AUTH_JWT_ALGORITHM", "AUTH_JWT_AUDIENCE"]
+_KEYS = ["AUTH_MODE", "AUTH_REQUIRED", "AUTH_JWT_SECRET", "AUTH_JWT_ALGORITHM", "AUTH_JWT_AUDIENCE", "ENV"]
 
 
 @pytest.fixture(autouse=True)
@@ -57,6 +57,24 @@ def test_auth_required_rejects_missing_and_invalid_token():
     assert _cs.get("/api/audit", headers={"Authorization": "Bearer not.a.jwt"}).status_code == 401  # invalid
     tok = _mint("s", sub="u1", name="U", roles=[])
     assert _cs.get("/api/audit", headers={"Authorization": f"Bearer {tok}"}).status_code == 200
+
+
+def test_non_dev_mode_fails_closed_even_without_auth_required():
+    settings.AUTH_MODE = "jwt"; settings.AUTH_JWT_SECRET = "s"; settings.AUTH_REQUIRED = False
+    assert _cs.get("/api/audit").status_code == 401
+    assert _cs.get("/api/audit", headers={"Authorization": "Bearer not.a.jwt"}).status_code == 401
+
+
+def test_header_mode_requires_identity_header():
+    settings.AUTH_MODE = "header"; settings.AUTH_REQUIRED = True
+    assert _cs.get("/api/audit").status_code == 401
+    r = _cs.get("/api/audit", headers={"X-Auth-User": "proxy-user", "X-Auth-Roles": "admin"})
+    assert r.status_code == 200
+
+
+def test_dev_mode_rejected_in_production():
+    settings.AUTH_MODE = "dev"; settings.ENV = "prod"
+    assert _cs.get("/api/audit").status_code == 503
 
 
 def test_moderation_requires_admin_role():

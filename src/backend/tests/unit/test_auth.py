@@ -7,9 +7,12 @@ pytestmark = pytest.mark.unit
 
 class TestGetCurrentUser:
     async def test_returns_local_user(self):
+        from starlette.requests import Request
+
         from app.auth import get_current_user
 
-        user = await get_current_user()
+        request = Request({"type": "http", "method": "GET", "path": "/", "headers": []})
+        user = await get_current_user(request)
 
         assert user.oid == "local-user"
         assert user.name == "Local User"

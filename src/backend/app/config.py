@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # Phase 6 — authentication & audit (Woo/accountability).
     # AUTH_MODE: "dev" (single local user, default) | "jwt" (verify Bearer) | "header" (trust proxy).
     AUTH_MODE: str = "dev"
-    AUTH_REQUIRED: bool = False               # reject unauthenticated requests (non-dev modes)
+    AUTH_REQUIRED: bool = False               # legacy flag; non-dev modes always fail closed
     AUTH_JWT_SECRET: str = ""                  # HS256 shared secret
     AUTH_JWT_ALGORITHM: str = "HS256"
     AUTH_JWT_JWKS_URL: str = ""                # RS256 via a JWKS endpoint (e.g. Keycloak/Azure AD)

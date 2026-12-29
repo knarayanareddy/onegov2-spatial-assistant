@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { computed } from "vue";
 import type { ChatMessage } from "../../types/chat";
@@ -15,7 +16,9 @@ const props = defineProps<{
 const renderedContent = computed(() => {
 	const content = props.message.content;
 	if (!content) return "";
-	return marked.parse(content) as string;
+	return DOMPurify.sanitize(marked.parse(content) as string, {
+		USE_PROFILES: { html: true },
+	});
 });
 </script>
 

@@ -68,6 +68,13 @@ def _from_header(request: Request) -> CurrentUser:
 
 async def get_current_user(request: Request) -> CurrentUser:
     mode = (settings.AUTH_MODE or "dev").lower()
+    if mode == "dev":
+        protected = settings.ENV.lower() in {"prod", "production"}
+        if protected:
+            raise HTTPException(status_code=503, detail="AUTH_MODE=dev is niet toegestaan in productie.")
+        return _dev_user()
+    if mode not in {"jwt", "header"}:
+        raise HTTPException(status_code=503, detail="Ongeldige AUTH_MODE-configuratie.")
     try:
         if mode == "jwt":
             authz = request.headers.get("authorization", "")
@@ -78,13 +85,10 @@ async def get_current_user(request: Request) -> CurrentUser:
     except HTTPException:
         raise
     except Exception:
-        # A presented-but-invalid credential is rejected when auth is required.
-        if settings.AUTH_REQUIRED:
-            raise HTTPException(status_code=401, detail="Ongeldige authenticatie.")
-    # No (valid) identity provided.
-    if mode != "dev" and settings.AUTH_REQUIRED:
-        raise HTTPException(status_code=401, detail="Authenticatie vereist.")
-    return _dev_user()
+        # A presented-but-invalid credential is always rejected in non-dev modes.
+        raise HTTPException(status_code=401, detail="Ongeldige authenticatie.")
+    # Non-dev modes fail closed: never fall back to the local admin user.
+    raise HTTPException(status_code=401, detail="Authenticatie vereist.")
 
 
 def require_role(role: str):
